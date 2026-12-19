@@ -39,8 +39,8 @@ function agent(id, { value, detail, result, working }) {
 function showFusion(f) {
   if (!f) return;
   $('#risk-num').textContent = f.risk;
-  const fill = $('#meter-fill'); fill.style.width = `${f.risk}%`;
-  fill.style.background = f.decision === 'LOCKDOWN' ? 'var(--bad)' : f.decision === 'WARNING' ? 'var(--warn)' : 'var(--good)';
+  const fill = $('#meter-fill'); fill.style.height = `${f.risk}%`;
+  fill.style.background = f.decision === 'LOCKDOWN' ? 'var(--bad)' : f.decision === 'WARNING' ? 'var(--sun)' : 'var(--good)';
   $('#decision').className = `decision ${f.decision}`; $('#decision').textContent = f.aacSafeguard ? 'SAFE (AAC safeguard)' : f.decision;
   $('#reasons').textContent = f.reasons.join(' ');
   if (f.decision !== decision) logLine('fusion', `${f.decision}: ${f.reasons.join(' ')}`);
