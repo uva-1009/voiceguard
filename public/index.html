@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VoiceGuard: real-time AI voice-fraud defense</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◉</span> VoiceGuard <small>multi-agent phone guardian</small></div>
+  <div class="sponsors">
+    <span class="badge" id="st-qwen">Qwen Cloud</span>
+    <span class="badge" id="st-nosana">Nosana</span>
+    <span class="badge" id="st-daytona">Daytona</span>
+    <span class="badge" id="st-alook">Alook</span>
+    <button id="btn-warm" class="ghost">Warm up sandboxes</button>
+    <button id="btn-settings" class="ghost">Keys</button>
+  </div>
+</header>
+
+<section class="callbar">
+  <button id="btn-call" class="primary">📞 Incoming call: "Wei Jie"</button>
+  <div class="phase" id="phase">Idle. Press the button to simulate the call.</div>
+</section>
+
+<section class="transcript card">
+  <h3>Live transcript <span class="sub">Qwen ASR, 5-second windows</span></h3>
+  <div id="transcript" class="mono muted">Waiting for the call…</div>
+</section>
+
+<section class="grid4">
+  <div class="card agent" id="ag-intent"><h3>Intent Analyst</h3><div class="meta">Qwen Cloud · qwen-plus</div><div class="big" data-v>–</div><div class="detail" data-d>Scores coercion, urgency, money demands.</div><div class="foot" data-f></div></div>
+  <div class="card agent" id="ag-screener"><h3>Screener</h3><div class="meta">Nosana GPU · Ollama qwen3:8b</div><div class="big" data-v>–</div><div class="detail" data-d>Cheap first pass on every window.</div><div class="foot" data-f></div></div>
+  <div class="card agent" id="ag-deepfake"><h3>Deepfake Detector</h3><div class="meta">Daytona sandbox · wav2vec2</div><div class="big" data-v>–</div><div class="detail" data-d>Is the voice AI-generated?</div><div class="foot" data-f></div></div>
+  <div class="card risk" id="riskcard"><h3>Fusion</h3><div class="meta">intent decides, voice and link escalate</div>
+    <div class="meter"><div id="meter-fill"></div></div><div class="big" id="risk-num">0</div><div id="decision" class="decision SAFE">SAFE</div><div class="detail" id="reasons"></div></div>
+</section>
+
+<section class="grid2">
+  <div class="card" id="auntie-card">
+    <h3>Decoy Auntie <span class="sub" id="auntie-brain">takes over on LOCKDOWN</span></h3>
+    <div id="chat" class="chat muted">She keeps the scammer talking while evidence is collected.</div>
+    <div class="chips" id="evidence"></div>
+  </div>
+  <div class="card" id="lab-card">
+    <h3>Evidence Lab <span class="sub">Daytona sandbox per case + Qwen VL</span></h3>
+    <div id="lab" class="muted">Every link the scammer sends is opened here, never on the victim's phone.</div>
+    <div class="foot" id="lab-foot"></div>
+    <button id="btn-report" class="primary hidden">📄 Generate evidence pack</button>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Event log</h3>
+  <div id="log" class="log mono"></div>
+</section>
+
+<div id="overlay" class="overlay hidden">
+  <div class="critical">
+    <div class="crit-title">⚠ CRITICAL: likely AI voice-clone scam</div>
+    <ul id="crit-actions"></ul>
+    <div class="muted">Decoy Auntie is taking over the call…</div>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden">
+  <div class="modal card">
+    <div id="modal-body"></div>
+    <div class="row"><button id="modal-close" class="ghost">Close</button></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

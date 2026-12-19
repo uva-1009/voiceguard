@@ -33,7 +33,9 @@ export function log(c: Case, who: string, text: string) {
 export function addEvidence(c: Case, items: Evidence[]) {
   for (const e of items) {
     if (!e?.value) continue;
-    if (!c.evidence.some((x) => x.type === e.type && x.value.toLowerCase() === e.value.toLowerCase())) c.evidence.push(e);
+    const v = e.value.toLowerCase().replace(/^https?:\/\//, '');
+    const dup = c.evidence.some((x) => { const w = x.value.toLowerCase().replace(/^https?:\/\//, ''); return x.type === e.type && (w.includes(v) || v.includes(w)); });
+    if (!dup) c.evidence.push(e);
   }
 }
 
