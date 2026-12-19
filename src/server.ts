@@ -144,6 +144,8 @@ app.post('/api/auntie/turn', wrap(async (req, res) => {
   if (qwen.qwenEnabled()) {
     try { auntieAudio = saveFile(c, `auntie-${n}.wav`, await qwen.tts(auntie.data.text, cfg.auntieVoice)); } catch { auntieAudio = null; }
   }
+  // Scripted lines have pre-recorded clips (audio/a0-a3.wav) so Auntie never falls back to the browser's robot voice.
+  if (!auntieAudio && (n === 0 || (auntie.data as any).brain === 'scripted')) auntieAudio = audioUrl(`a${n}.wav`);
   log(c, 'auntie', auntie.data.text);
   res.json({ scammer, scammerAudio: n > 0 ? audioUrl(`s${n}.wav`) : null, auntie, auntieAudio, evidence, allEvidence: c.evidence });
 }));
