@@ -1,4 +1,4 @@
-# VoiceGuard 🛡️📞
+# VoiceGuard
 
 **A multi-agent phone guardian that catches AI voice-clone scams in seconds, protects the victim, then fights back to collect police-ready evidence.**
 
