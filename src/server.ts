@@ -4,6 +4,7 @@
  */
 import express from 'express';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { cfg, updateConfig, withFallback } from './config.ts';
 import { scenario, SCAM_DOMAIN } from './scenario.ts';
 import { fuse } from './fusion.ts';
@@ -16,10 +17,11 @@ const app = express();
 app.use(express.json({ limit: '2mb' }));
 const root = new URL('../', import.meta.url);
 const p = (rel: string) => new URL(rel, root);
-app.use(express.static(p('public/').pathname));
-app.use('/audio', express.static(p('audio/').pathname));
-app.use('/demo', express.static(p('demo/').pathname));
-app.use('/cases', express.static(casesDir.pathname));
+const dir = (rel: string) => fileURLToPath(p(rel)); // works on Windows too
+app.use(express.static(dir('public/')));
+app.use('/audio', express.static(dir('audio/')));
+app.use('/demo', express.static(dir('demo/')));
+app.use('/cases', express.static(fileURLToPath(casesDir)));
 
 const audioFile = (name: string) => (existsSync(p(`audio/${name}`)) ? p(`audio/${name}`) : null);
 const audioUrl = (name: string) => (audioFile(name) ? `/audio/${name}` : null);

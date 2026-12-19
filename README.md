@@ -16,6 +16,8 @@ Scams cost Singaporeans over a billion dollars a year, and AI voice cloning make
 
 **Accessibility safeguard:** a synthetic voice alone never triggers a lockdown. People who speak through AAC devices (ALS, stroke, autism) use synthetic voices too, so intent must be harmful first. See `src/fusion.ts` and its tests.
 
+![VoiceGuard dashboard after a lockdown (fallback mode)](demo/dashboard.png)
+
 ## Architecture
 
 ```mermaid
