@@ -131,7 +131,7 @@ async function engage() {
     const t = await api('/api/auntie/turn', { caseId, turn: n });
     if (t.scammer) { bubble('scammer', t.scammer); await say(t.scammerAudio, t.scammer, 'scammer'); }
     if (t.evidence?.data) showEvidence(t.allEvidence || []);
-    const brain = t.auntie.data.brain === 'nosana' ? 'Nosana qwen3:8b' : t.auntie.data.brain === 'qwen' ? 'Qwen Cloud (backup)' : 'scripted';
+    const brain = t.auntie.data.brain === 'nosana' ? 'Nosana qwen3.8:27b' : t.auntie.data.brain === 'qwen' ? 'Qwen Cloud (backup)' : 'scripted';
     $('#auntie-brain').textContent = `brain: ${brain} · voice: ${t.auntieAudio ? 'Qwen TTS' : 'browser'}`;
     bubble('auntie', t.auntie.data.text, `<span class="tag ${t.auntie.live ? 'live' : 'fallback'}">${t.auntie.live ? 'LIVE' : 'FALLBACK'}</span>`);
     await say(t.auntieAudio, t.auntie.data.text, 'auntie');

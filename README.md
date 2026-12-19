@@ -41,7 +41,7 @@ flowchart TB
     TTS["qwen3-tts-flash: voices"]
     REPORT["qwen-plus: evidence report"]
   end
-  subgraph NOS["Nosana GPU: Ollama + qwen3:8b"]
+  subgraph NOS["Nosana GPU: Ollama + qwen3.8:27b"]
     SCREEN["Screener"]
     AUNTIE["Decoy Auntie brain"]
   end
@@ -76,7 +76,7 @@ flowchart TB
 | --- | --- | --- |
 | **Daytona** | Evidence Lab (one sandbox per case: Chromium detonation, screenshot, hashes, archive), Deepfake Detector (warm ML sandbox), scam-site simulator for the demo (public preview URL) | Scam links are hostile code: they must run isolated and disposable, never on the victim's phone. A sandbox per case gives a clean chain of custody. Code: `src/agents/daytona.ts`, `sandbox/` |
 | **Qwen Cloud** | `qwen3-asr-flash` speech-to-text, `qwen-plus` intent analyst + evidence extractor + report writer, `qwen-vl-max` reads the lab screenshot, `qwen3-tts-flash` voices | One provider for speech, language, vision and voice. Code: `src/agents/qwen.ts` |
-| **Nosana** | Ollama template serving open-weights `qwen3:8b` on decentralised GPU: the per-window Screener and the Decoy Auntie's brain | Screening 100% of calls and keeping scammers busy for minutes must cost almost nothing. Code: `src/agents/nosana.ts` |
+| **Nosana** | Ollama template serving open-weights `qwen3.8:27b` on decentralised GPU: the per-window Screener and the Decoy Auntie's brain | Screening 100% of calls and keeping scammers busy for minutes must cost almost nothing. Code: `src/agents/nosana.ts` |
 | **Alook** | Build time: humans + coding agents in one room (`#build`). Product: `#family` room where the Guardian agent answers from `cases/` | Alook is built for people and agents working together, exactly what a family responding to a scam needs. Agent brief: `cases/CLAUDE.md` |
 
 ## Fusion rule
