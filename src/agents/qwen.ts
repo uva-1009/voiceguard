@@ -11,14 +11,29 @@ import { cfg } from '../config.ts';
 import type { Evidence } from '../scenario.ts';
 
 export const qwenEnabled = () => !!cfg.qwenKey;
-const client = () => new OpenAI({ apiKey: cfg.qwenKey, baseURL: cfg.qwenBase });
+/**
+ * Without a Qwen Cloud key, the text and vision agents run on open-weights Qwen served by Nosana
+ * (Ollama's OpenAI-compatible /v1 endpoint). Speech (ASR/TTS) stays Qwen Cloud only.
+ */
+export const textEnabled = () => qwenEnabled() || !!cfg.nosanaUrl;
+export const visionEnabled = () => qwenEnabled() || !!cfg.nosanaVlUrl;
+export const textProvider = () => (qwenEnabled() ? `Qwen Cloud · ${cfg.qwenChatModel}` : `Nosana · ${cfg.nosanaModel}`);
+export const visionProvider = () => (qwenEnabled() ? `Qwen Cloud · ${cfg.qwenVlModel}` : `Nosana · ${cfg.nosanaVlModel}`);
+const client = () => (qwenEnabled()
+  ? new OpenAI({ apiKey: cfg.qwenKey, baseURL: cfg.qwenBase })
+  : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaUrl}/v1` }));
+const visionClient = () => (qwenEnabled() ? client() : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaVlUrl}/v1` }));
+const chatModel = () => (qwenEnabled() ? cfg.qwenChatModel : cfg.nosanaModel);
+const vlModel = () => (qwenEnabled() ? cfg.qwenVlModel : cfg.nosanaVlModel);
+const stripThink = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 
 async function chatJson<T>(system: string, user: string): Promise<T> {
   const r = await client().chat.completions.create({
-    model: cfg.qwenChatModel, temperature: 0.1, response_format: { type: 'json_object' },
+    model: chatModel(), temperature: 0.1, response_format: { type: 'json_object' },
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
   });
-  return JSON.parse(r.choices[0]?.message?.content || '{}') as T;
+  const text = stripThink(r.choices[0]?.message?.content || '{}');
+  return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1) || '{}') as T;
 }
 
 /** 1. Transcriber: one WAV window -> text. */
@@ -65,38 +80,38 @@ const toMessages = (h: Turn[]) => h.map((t) => ({ role: t.role === 'scammer' ? '
 /** 5b. Decoy Auntie backup brain (primary brain runs on Nosana). */
 export async function auntieReply(history: Turn[]): Promise<string> {
   const r = await client().chat.completions.create({
-    model: cfg.qwenChatModel, temperature: 0.8, max_tokens: 90,
+    model: chatModel(), temperature: 0.8, max_tokens: 90,
     messages: [{ role: 'system', content: decoyPrompt }, ...toMessages(history)],
   });
-  return (r.choices[0]?.message?.content || '').trim();
+  return stripThink(r.choices[0]?.message?.content || '');
 }
 
 export interface PageVerdict { verdict: 'phishing' | 'suspicious' | 'benign'; confidence: number; brand: string; asks_for: string[]; reason: string }
 
 /** 7b. Screenshot reader: Qwen VL looks at what the scammer's link actually shows. */
 export async function readScreenshot(png: Buffer, findings: unknown): Promise<PageVerdict> {
-  const r = await client().chat.completions.create({
-    model: cfg.qwenVlModel, temperature: 0.1,
+  const r = await visionClient().chat.completions.create({
+    model: vlModel(), temperature: 0.1,
     messages: [{ role: 'user', content: [
       { type: 'image_url', image_url: { url: `data:image/png;base64,${png.toString('base64')}` } },
       { type: 'text', text: `This screenshot was captured inside an isolated sandbox after opening a link a phone scammer sent to an elderly victim. Technical findings: ${JSON.stringify(findings)}.
 Return ONLY JSON: {"verdict":"phishing|suspicious|benign","confidence":0-1,"brand":"brand being impersonated or none","asks_for":["what the page asks the victim to enter"],"reason":"one sentence"}` },
     ] as any }],
   });
-  const text = r.choices[0]?.message?.content || '{}';
+  const text = stripThink(r.choices[0]?.message?.content || '{}');
   return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
 }
 
 /** 8. Report Writer: police-ready evidence pack in Markdown. */
 export async function writeReport(caseData: unknown): Promise<string> {
   const r = await client().chat.completions.create({
-    model: cfg.qwenChatModel, temperature: 0.2,
+    model: chatModel(), temperature: 0.2,
     messages: [
       { role: 'system', content: 'You write concise, factual scam incident reports for the Singapore Police Force (police.gov.sg e-report style). Use Markdown with sections: Summary, Timeline, Scammer identifiers, Digital evidence (include sandbox IDs and SHA-256 hashes exactly as given), Detection signals, Recommended next steps. Never invent facts.' },
       { role: 'user', content: JSON.stringify(caseData) },
     ],
   });
-  return (r.choices[0]?.message?.content || '').trim();
+  return stripThink(r.choices[0]?.message?.content || '');
 }
 
 /** Qwen TTS: text -> WAV bytes (used by setup for the scammer clips and live for Auntie). */

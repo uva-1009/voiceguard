@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VoiceGuard: real-time AI voice-fraud defense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <div class="brand"><span class="logo">◉</span> VoiceGuard <small>multi-agent phone guardian</small></div>
+  <div class="brand"><span class="logo">◉</span><div>VoiceGuard<small>Hi Ah Ma, I am watching your calls</small></div></div>
   <div class="sponsors">
     <span class="badge" id="st-qwen">Qwen Cloud</span>
     <span class="badge" id="st-nosana">Nosana</span>
@@ -29,11 +31,12 @@
 </section>
 
 <section class="grid4">
-  <div class="card agent" id="ag-intent"><h3>Intent Analyst</h3><div class="meta">Qwen Cloud · qwen-plus</div><div class="big" data-v>–</div><div class="detail" data-d>Scores coercion, urgency, money demands.</div><div class="foot" data-f></div></div>
-  <div class="card agent" id="ag-screener"><h3>Screener</h3><div class="meta">Nosana GPU · Ollama qwen3.8:27b</div><div class="big" data-v>–</div><div class="detail" data-d>Cheap first pass on every window.</div><div class="foot" data-f></div></div>
-  <div class="card agent" id="ag-deepfake"><h3>Deepfake Detector</h3><div class="meta">Daytona sandbox · wav2vec2</div><div class="big" data-v>–</div><div class="detail" data-d>Is the voice AI-generated?</div><div class="foot" data-f></div></div>
+  <div class="card agent" id="ag-intent"><h3>Intent Analyst</h3><div class="meta">Qwen Cloud · qwen-plus</div><div class="pill y"><div class="pill-fill" data-bar></div><div class="big" data-v>–</div></div><div class="detail" data-d>Scores coercion, urgency, money demands.</div><div class="foot" data-f></div></div>
+  <div class="card agent" id="ag-screener"><h3>Screener</h3><div class="meta">Nosana GPU · Ollama qwen3.8:27b</div><div class="pill b"><div class="pill-fill" data-bar></div><div class="big" data-v>–</div></div><div class="detail" data-d>Cheap first pass on every window.</div><div class="foot" data-f></div></div>
+  <div class="card agent" id="ag-deepfake"><h3>Deepfake Detector</h3><div class="meta">Daytona sandbox · wav2vec2</div><div class="pill g"><div class="pill-fill" data-bar></div><div class="big" data-v>–</div></div><div class="detail" data-d>Is the voice AI-generated?</div><div class="foot" data-f></div></div>
   <div class="card risk" id="riskcard"><h3>Fusion</h3><div class="meta">intent decides, voice and link escalate</div>
-    <div class="meter"><div id="meter-fill"></div></div><div class="big" id="risk-num">0</div><div id="decision" class="decision SAFE">SAFE</div><div class="detail" id="reasons"></div></div>
+    <div class="big-num" id="risk-num">0</div><div class="sub center">risk score</div>
+    <div class="meter"><div id="meter-fill"></div></div><div id="decision" class="decision SAFE">SAFE</div><div class="detail" id="reasons"></div></div>
 </section>
 
 <section class="grid2">

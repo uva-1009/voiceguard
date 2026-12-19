@@ -26,12 +26,13 @@ async function refreshStatus() {
     const el = $(`#st-${k}`); el.className = `badge ${s[k]}`;
     el.title = s[k];
   }
+  if (s.textModel) $('#ag-intent .meta').textContent = s.textModel;
 }
 
 function agent(id, { value, detail, result, working }) {
   const el = $(`#ag-${id}`);
   el.classList.toggle('working', !!working);
-  if (value !== undefined) el.querySelector('[data-v]').textContent = value;
+  if (value !== undefined) { el.querySelector('[data-v]').textContent = value; const n = parseFloat(value); el.querySelector('[data-bar]').style.height = Number.isFinite(n) ? `${Math.max(n, 14)}%` : '0'; }
   if (detail !== undefined) el.querySelector('[data-d]').textContent = detail;
   if (result) el.querySelector('[data-f]').innerHTML = tag(result);
 }
@@ -41,6 +42,7 @@ function showFusion(f) {
   $('#risk-num').textContent = f.risk;
   const fill = $('#meter-fill'); fill.style.width = `${f.risk}%`;
   fill.style.background = f.decision === 'LOCKDOWN' ? 'var(--bad)' : f.decision === 'WARNING' ? 'var(--warn)' : 'var(--good)';
+  $('#riskcard').dataset.state = f.decision;
   $('#decision').className = `decision ${f.decision}`; $('#decision').textContent = f.aacSafeguard ? 'SAFE (AAC safeguard)' : f.decision;
   $('#reasons').textContent = f.reasons.join(' ');
   if (f.decision !== decision) logLine('fusion', `${f.decision}: ${f.reasons.join(' ')}`);

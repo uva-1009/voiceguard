@@ -32,6 +32,8 @@ const wrap = (fn: (req: express.Request, res: express.Response) => Promise<unkno
 function status() {
   return {
     qwen: qwen.qwenEnabled() ? 'live' : 'fallback',
+    textModel: qwen.textProvider(),
+    visionModel: qwen.visionProvider(),
     nosana: nosana.nosanaEnabled() ? 'live' : 'fallback',
     daytona: daytona.daytonaEnabled() ? (daytona.deepfakeState() === 'warming' ? 'warming' : 'live') : 'fallback',
     deepfake: daytona.daytonaEnabled() ? daytona.deepfakeState() : 'fallback',
@@ -72,7 +74,7 @@ app.post('/api/call/window', wrap(async (req, res) => {
   c.transcript.push(asr.data.text);
   const running = c.transcript.join(' ');
   const [intent, screener] = await Promise.all([
-    withFallback('intent', qwen.qwenEnabled(), () => qwen.analyzeIntent(running), () => ({
+    withFallback('intent', qwen.textEnabled(), () => qwen.analyzeIntent(running), () => ({
       intent: w.intent, urgency: w.intent, coercion: Math.max(0, w.intent - 0.1), financial_request: i >= 1 ? 0.9 : 0.2, impersonation: 0.8,
       tactics: ['family emergency', ...(i >= 1 ? ['money demand'] : []), ...(i >= 2 ? ['secrecy demand', 'urgency'] : []), ...(i >= 3 ? ['phishing link', 'OTP request'] : [])],
       reason: 'Pre-computed score for this scripted window.', urls: i >= 3 ? [`https://${SCAM_DOMAIN}/verify`] : [],
@@ -128,7 +130,7 @@ app.post('/api/auntie/turn', wrap(async (req, res) => {
     if (!t) return res.status(400).json({ error: 'bad turn' });
     scammer = t.scammer;
     c.chat.push({ role: 'scammer', text: scammer });
-    evidence = await withFallback('extract', qwen.qwenEnabled(), () => qwen.extractEvidence(scammer!), () => t.evidence);
+    evidence = await withFallback('extract', qwen.textEnabled(), () => qwen.extractEvidence(scammer!), () => t.evidence);
     addEvidence(c, [...evidence.data, ...regexEvidence(scammer)]);
     const brain = nosana.nosanaEnabled() ? 'nosana' : 'qwen';
     auntie = await withFallback('auntie', nosana.nosanaEnabled() || qwen.qwenEnabled(),
@@ -151,9 +153,10 @@ app.post('/api/lab/detonate', wrap(async (req, res) => {
   const c = getCase(req.body.caseId); const url = String(req.body.url);
   log(c, 'lab', `Link received: ${url}. Opening in a fresh Daytona sandbox.`);
   const lab = await withFallback('lab', daytona.daytonaEnabled(), async () => {
-    const simulated = url.includes(SCAM_DOMAIN) ? await daytona.ensureScamSite() : null;
-    const f = await daytona.detonate(simulated || url, c.id);
-    return { ...f, requestedUrl: url, simulatedBy: simulated ? 'Daytona scam-site simulator (demo)' : null };
+    const simulated = url.includes(SCAM_DOMAIN);
+    const f = await daytona.detonate(url, c.id, simulated);
+    if (f.error && !f.title) throw new Error(`lab could not open the page: ${f.error.slice(0, 100)}`);
+    return { ...f, requestedUrl: url, simulatedBy: simulated ? 'labelled fake bank page served inside the lab sandbox (demo)' : null };
   }, () => ({
     sandboxId: 'pre-captured', url, requestedUrl: url, simulatedBy: 'pre-captured demo page', engine: 'chromium (pre-captured)',
     final_url: url, redirects: [], title: 'DBS digibank - Verify your account', has_password: true, has_otp: true,
@@ -166,7 +169,7 @@ app.post('/api/lab/detonate', wrap(async (req, res) => {
   const rule = findings.has_otp || findings.has_password
     ? { verdict: 'phishing' as const, confidence: 0.9, brand: findings.brands?.[0] || 'unknown', asks_for: [findings.has_password && 'PIN or password', findings.has_otp && 'OTP'].filter(Boolean), reason: 'Page imitates a bank and asks for credentials and an OTP.' }
     : { verdict: 'suspicious' as const, confidence: 0.5, brand: 'unknown', asks_for: [], reason: 'Could not confirm what the page asks for.' };
-  const vision = await withFallback('vision', qwen.qwenEnabled() && !!shot, () => qwen.readScreenshot(shot!, findings), () => rule, 25000);
+  const vision = await withFallback('vision', qwen.visionEnabled() && !!shot, () => qwen.readScreenshot(shot!, findings), () => rule, 25000);
   c.signals.link = vision.data.verdict;
   const entry = { findings, screenshotUrl, verdict: vision.data, labLive: lab.live, visionLive: vision.live };
   c.lab.push(entry);
@@ -182,7 +185,7 @@ app.post('/api/case/report', wrap(async (req, res) => {
     protect: c.protect, decoyConversation: c.chat, evidence: c.evidence,
     lab: c.lab.map((l) => ({ sandboxId: l.findings.sandboxId, requestedUrl: l.findings.requestedUrl, simulatedBy: l.findings.simulatedBy, title: l.findings.title, finalUrl: l.findings.final_url, hasPassword: l.findings.has_password, hasOtp: l.findings.has_otp, formActions: l.findings.form_actions, sha256: l.findings.files, archived: l.findings.archived, verdict: l.verdict })),
     timeline: c.events };
-  const report = await withFallback('report', qwen.qwenEnabled(), () => qwen.writeReport(data), () => template(data), 30000);
+  const report = await withFallback('report', qwen.textEnabled(), () => qwen.writeReport(data), () => template(data), 30000);
   const url = saveFile(c, 'report.md', report.data);
   saveFile(c, 'case.json', JSON.stringify(data, null, 2));
   log(c, 'report', `Evidence pack saved: ${url}`);

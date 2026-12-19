@@ -37,7 +37,12 @@ export interface LabFindings {
   error: string | null; captured_at: string; screenshot?: Buffer; archived: boolean;
 }
 
-export async function detonate(url: string, caseId: string): Promise<LabFindings> {
+/**
+ * demoPage: serve our labelled fake bank page on localhost INSIDE the lab sandbox and open that.
+ * Sandboxes on restricted network tiers cannot reach other sandboxes' public preview URLs, and the
+ * demo must never touch real criminal infrastructure, so this keeps the whole flow self-contained.
+ */
+export async function detonate(url: string, caseId: string, demoPage = false): Promise<LabFindings> {
   const d = dt();
   let sandbox: Sandbox;
   try {
@@ -47,6 +52,13 @@ export async function detonate(url: string, caseId: string): Promise<LabFindings
     sandbox = await d.create({ labels: { app: 'voiceguard', role: 'evidence-lab', case: caseId } } as any);
   }
   await sandbox.fs.uploadFile(file('sandbox/detonate.py'), '/tmp/detonate.py');
+  if (demoPage) {
+    await sandbox.process.executeCommand('mkdir -p /tmp/site/verify');
+    await sandbox.fs.uploadFile(file('demo/phish.html'), '/tmp/site/verify/index.html');
+    await sandbox.process.executeCommand('nohup python3 -m http.server 8000 --directory /tmp/site > /tmp/site.log 2>&1 &');
+    await new Promise((r) => setTimeout(r, 1200));
+    url = 'http://localhost:8000/verify/';
+  }
   const res = await sandbox.process.executeCommand(`python3 /tmp/detonate.py '${url.replace(/'/g, '')}' /tmp/evidence`, undefined, undefined, 60);
   const line = res.result.trim().split('\n').filter((l) => l.startsWith('{')).pop();
   if (!line) throw new Error(`lab produced no findings (exit ${res.exitCode}): ${res.result.slice(-200)}`);

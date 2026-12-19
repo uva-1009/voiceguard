@@ -16,6 +16,9 @@ export const cfg = {
   auntieVoice: process.env.QWEN_AUNTIE_VOICE || 'Cherry',
   nosanaUrl: (process.env.NOSANA_URL || 'https://ScUYZqsHMP5ApmaAVeLn2Gaj18XUPVWJkiM55x3uuQkA.node.k8s.prd.nos.ci').replace(/\/+$/, ''),
   nosanaModel: process.env.NOSANA_MODEL || 'qwen3.8:27b',
+  // Optional second Nosana Ollama job for vision (e.g. qwen3-vl:8b). Used when there is no Qwen Cloud key.
+  nosanaVlUrl: (process.env.NOSANA_VL_URL || '').replace(/\/+$/, ''),
+  nosanaVlModel: process.env.NOSANA_VL_MODEL || 'qwen3-vl:8b',
   daytonaKey: process.env.DAYTONA_API_KEY || '',
   labSnapshot: process.env.DAYTONA_LAB_SNAPSHOT || 'voiceguard-lab',
   port: Number(process.env.PORT || 3000),
@@ -23,7 +26,7 @@ export const cfg = {
 
 const settable: Record<string, keyof typeof cfg> = {
   QWEN_API_KEY: 'qwenKey', QWEN_BASE_URL: 'qwenBase', QWEN_CHAT_MODEL: 'qwenChatModel',
-  NOSANA_URL: 'nosanaUrl', NOSANA_MODEL: 'nosanaModel', DAYTONA_API_KEY: 'daytonaKey',
+  NOSANA_URL: 'nosanaUrl', NOSANA_MODEL: 'nosanaModel', NOSANA_VL_URL: 'nosanaVlUrl', NOSANA_VL_MODEL: 'nosanaVlModel', DAYTONA_API_KEY: 'daytonaKey',
 };
 
 export function updateConfig(body: Record<string, unknown>) {
