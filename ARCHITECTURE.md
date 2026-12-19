@@ -2,315 +2,421 @@
 
 Dec 19, 2026 · @ab
 
-This file is the single source of truth for building VoiceGuard. A coding agent that reads only this file should be able to build, test and demo the project without asking anything else. Read it top to bottom before writing code.
+This is the complete brief for VoiceGuard. Hand it to any coding agent: it holds the hackathon context, every credit and account, both repos, the architecture, the single demo, and the plan for our two-person team. Read it top to bottom before writing code.
+
+## The idea and the one demo
+
+VoiceGuard is a multi-agent phone guardian for elderly people. It catches an AI-cloned voice scam within seconds, protects the victim, and then fights back to collect police-ready evidence.
+
+1. **Detect.** While the call plays, agents score what the caller says (Qwen Cloud), get a fast second opinion (Nosana), and test whether the voice is synthetic (a deepfake model in a Daytona sandbox).
+2. **Protect.** When risk is high, the app holds the pending bank transfer, shows a CRITICAL alert, and alerts the family.
+3. **Engage and collect.** The **Decoy Auntie** takes over the call and keeps the scammer talking. She coaxes out the phishing link, bank account and phone number. Every link is opened inside a per-case **Daytona Evidence Lab** sandbox, where it is screenshotted, read by Qwen’s vision model and fingerprinted (SHA-256). The case closes as a police-ready evidence pack, and the family can ask the **Guardian** agent about it in an Alook room.
+
+**The one demo:** “Ah Ma, it’s Wei Jie.” A synthetic grandson voice says he was in an accident, demands $8,000, begs her not to tell Mum, and pushes a fake DBS link. VoiceGuard locks down in about 20 seconds. Auntie stalls the scammer for three turns, and the Evidence Lab returns a screenshot of the fake bank page. The demo ends on a downloadable evidence pack. It runs in under 3 minutes.
+
+The accessibility safeguard stays in the product and the tests, but not in the demo. A synthetic voice with harmless intent, for example a person using an AAC speech device, is never locked out. The pitch mentions it in one line.
 
 ## The hackathon
 
-We are competing in the Daytona HackSprint Singapore, a 2.5-hour build sprint judged by an AI judge, so the code, README and demo must explain themselves.
+An AI judge scores a 2.5-hour build. That means the README, the code and the demo must explain themselves.
 
 | Item | Detail |
 | --- | --- |
 | Event | [Daytona HackSprint Singapore: End of Year Hack](https://luma.com/daytonasgdec) |
 | When | Saturday 19 Dec 2026, 2:00 to 6:00 PM SGT. **Hacking ends 4:30 PM**, then 3-minute demos |
-| Where | NUS School of Computing, COM1 Seminar Room 1 (COM1-02-06), 13 Computing Drive |
-| Brief | Build an AI agent that runs on Daytona sandboxes and uses the sponsor products |
-| Sponsors to use | Daytona (sandboxes), Qwen Cloud (models), Nosana (decentralised GPU), Alook (agent collaboration) |
-| Team | 2 people (ab + 1 teammate), both non-technical. Coding agents write all code; humans handle accounts, keys, audio and the pitch |
-| Judge | An AI judge. It reads the repo, README and demo, so clarity beats polish |
+| Where | NUS School of Computing, COM1 Seminar Room 1 (COM1-02-06), 13 Computing Drive, Singapore |
+| Brief | Build an AI agent that runs on Daytona sandboxes, using the sponsor products |
+| Sponsors | Daytona (sandboxes), Qwen Cloud (models), Nosana (decentralised GPU), Alook (humans + agents collaboration) |
+| Team | 2 people (ab + 1 teammate), solo to 6 allowed. Both are non-technical, so coding agents write all code. The humans handle accounts, keys and the pitch |
+| Judge | An AI judge. It reads the repo, the README and the demo |
 
-Judging criteria and how VoiceGuard answers each:
-
-| Criterion | What the judge looks for | Our answer |
+| Judging criterion | What wins it | How VoiceGuard answers |
 | --- | --- | --- |
-| Completeness | Works end to end, no dead buttons | Three scripted calls run start to finish; every external call has a labelled fallback, so nothing breaks on stage |
-| Innovation | A new idea or a new combination | Two independent signals (what is said, and whether the voice is real) plus an AAC accessibility safeguard, plus a decoy agent that fights back |
-| Real-life problem | A real, painful, specific problem | Voice-clone and impersonation scams targeting elderly Singaporeans; the scenarios are modelled on real SPF scam types |
-| Sponsor use | Deep, justified use of sponsor tech | Each sponsor has a job only it does well (table in Summary); Daytona runs untrusted links and ML that must never touch the victim’s phone |
+| Completeness | Works end to end, no dead buttons, no crash on stage | One polished demo path. Every external call has a labelled fallback, so the run cannot break |
+| Innovation | A new idea or a new combination | Detect + protect + fight back in one loop. A decoy agent buys time while a sandbox gathers forensic evidence, plus the AAC safeguard |
+| Real-life problem | Specific, painful, local | Impersonation and voice-clone scams aimed at elderly Singaporeans. Scam losses in Singapore exceed a billion dollars a year |
+| Sponsor use | Deep and justified, not bolted on | Each sponsor has a job that only it fits (see Sponsors). Daytona is the core: untrusted links and ML never touch the victim’s phone |
 
-What the AI judge will read first, so it must be excellent: the README (problem, diagram, sponsor-to-role table, how to run, demo script), a clean folder layout, and code where each agent is one small, named file.
+What the AI judge reads first, so it must be excellent:
 
-Credits: each teammate claims Daytona and Nosana credits with their Luma email at theaibuilders.dev, Qwen Cloud $10 voucher via the event form (needs a QwenCloud Account ID and a bound card), and Alook Studio with the event promo code. Never paste any key or code into chat, GitHub or the README.
+- A README with a one-line pitch, the problem, the mermaid diagram, a sponsor-to-role table, the fusion rule, 3-command setup, the demo script, live versus fallback, and the roadmap.
+- A clean layout where each agent is one small, named file.
+- A short commit history with clear messages.
 
-## Prior work we build on
+## Credits and accounts
 
-VoiceGuard grows out of our earlier project, **ScamShield / “Ah Ma Fights Back”**, built for [JustBuildLah with Gemini (Dec 2026)](https://createwith.com/event/singapore-justbuildlah-with-gemini-4-for-everyone-dec-2026): [github.com/uva-1009/scam-shield](https://github.com/uva-1009/scam-shield).
+Every attendee can claim all four sponsors’ credits. Both of us should claim, so we have two sets as backup. Eligibility for Daytona and Nosana is the email registered on Luma for 19 Dec, one claim per email.
 
-| Old project (Gemini) | VoiceGuard (this hack) |
+| Sponsor | What we get | How to claim | What VoiceGuard uses it for |
+| --- | --- | --- | --- |
+| Daytona | Free Daytona credits | [Claim page](https://www.theaibuilders.dev/20261219-singapore-credits/daytona): enter Luma email, copy the code, redeem at daytona.io. Then Dashboard, Keys, create an API key | Evidence Lab sandboxes, deepfake sandbox, optional app hosting |
+| Nosana | 10 NOS GPU compute credits, valid until 28 Dec 2026 | [Claim page](https://www.theaibuilders.dev/20261219-singapore-credits/nosana): enter Luma email, copy the code, redeem at deploy.nosana.com | One GPU job running the Ollama template with a Qwen 3 model |
+| Qwen Cloud | $10 USD voucher, issued 19 Dec at 2:00 PM SGT | Register at qwencloud.com. Find the Account ID (avatar, Account). Submit the [voucher form](https://survey.alibabacloud.com/uone/sg/survey/olk3IbdAl). Check it under Home, View free quota. Needs a credit card bound. Buy the Essential Token Plan ($10/month, 45,000 credits) so costs cannot run over | Speech-to-text, intent analysis, vision on screenshots, Auntie’s voice, evidence report |
+| Alook | 1 month free Studio plan (10 agents, 5 machines) | Sign up at alook.ai, pick Studio, apply promo code ALOOKHACK26 | Team room for us and our coding agents, plus the family room with the Guardian agent |
+
+Keys we will end up with, and where they go:
+
+| Key | Who gets it | Where it goes |
+| --- | --- | --- |
+| `QWEN_API_KEY` | ab | `.env` or the app’s Settings panel |
+| `DAYTONA_API_KEY` | ab | `.env` or Settings |
+| `NOSANA_URL` (the job’s public URL, not a secret) | Teammate | `.env` or Settings |
+
+Never paste a key into chat, GitHub, the README or Alook. If a key leaks, revoke it in that console and make a new one.
+
+## Repos
+
+We build in a fresh repo and copy only the Decoy Auntie prompt from our earlier project.
+
+| Repo | What it is | Status |
+| --- | --- | --- |
+| [uva-1009/voiceguard](https://github.com/uva-1009/voiceguard) | **This hack.** All new code goes here, on `main`. This brief lives there as `ARCHITECTURE.md`, and `CLAUDE.md` / `AGENTS.md` point agents to it | Private. **Make it public before judging** (GitHub, Settings, Danger Zone) |
+| [uva-1009/scam-shield](https://github.com/uva-1009/scam-shield) | Our earlier project, **“Ah Ma Fights Back”**, built for [JustBuildLah with Gemini (Dec 2026)](https://createwith.com/event/singapore-justbuildlah-with-gemini-4-for-everyone-dec-2026) | Public, reference only. Do not modify |
+
+What the old project had, and what we do with it:
+
+| In scam-shield (Gemini, Express + React/Vite + TS, one 1,300-line `server.ts`) | In VoiceGuard |
 | --- | --- |
-| Express + React/Vite + TypeScript, all Gemini (`@google/genai`), logic in one 1,300-line `server.ts` | Express + TypeScript server, one small file per agent, no-build HTML dashboard |
-| Live call screener with a risk meter (Gemini Live) | 5-second rolling windows through Qwen ASR + intent, Nosana fast scorer, Daytona deepfake check |
-| Decoy Auntie prompt (`prompts/decoy.md`) that stalls scammers and logs evidence | **Reused as is**, now driven by Qwen |
-| Police report draft, fact-check agent, 6 Singapore languages | Out of scope today; mention as roadmap |
+| Decoy Auntie prompt, `prompts/decoy.md`: a chatty 75-year-old Singaporean auntie who stalls scammers, never gives real data, and logs evidence types (claimed\_name, claimed\_agency, badge\_or\_case\_number, phone\_number, bank\_account, payment\_method, website\_or\_app, amount\_requested, threat) | **Copied as is** into `prompts/decoy.md`, now driven by a Qwen model. She also pushes the scammer to send links, so the Evidence Lab has something to open |
+| Live call screener with a risk meter (Gemini Live) | Rebuilt: 5-second windows through Qwen, Nosana and Daytona |
+| Police report draft (SPF format) | Rebuilt as the evidence pack, written by Qwen from the lab’s findings |
+| Fact-check agent, 6 Singapore languages, simple mode | Out of scope today. Listed in the README roadmap |
 
-What to copy: only `prompts/decoy.md` and the evidence types it uses. Everything else is written fresh. Do not import Gemini code.
+No Gemini code or keys are imported. The judge should see a Qwen + Nosana + Daytona + Alook project.
 
-## How we work: Alook for team coordination
+## Sponsors: what, why, how
 
-Alook is the shared room where the two of us and our coding agents work together. [Alook](https://github.com/alookai/alook) gives local coding agents (Claude Code, Codex, Cursor and others) a handle and inbox, so people can talk to them in channels from desktop or phone while they keep running on our own laptops.
+Each sponsor does a job that only it fits, so none looks bolted on. Daytona is the centre of the story, as the hack requires.
 
-Setup (10 minutes, whoever has the stronger laptop):
-
-1. Sign up at alook.ai, pick the Studio plan and apply the event promo code.
-2. On the laptop: install Node.js 22.12 or newer, then run `npx @alook/app onboard` and connect Claude Code as a runtime.
-3. Create a server **VoiceGuard** with channels `#build` (talk to the coding agent), `#keys-status` (which services are live, never the keys themselves) and `#demo` (pitch and rehearsal notes). Invite the teammate.
-4. Give the agent the handle `@builder` and point its working folder at the cloned VoiceGuard repo, with this file saved as `ARCHITECTURE.md` in the repo root.
-
-How we use it: either teammate posts plain-language asks in `#build` (“make the risk meter bigger”, “the Nosana URL is ready”), and `@builder` replies with what changed. The non-technical teammate can steer the agent from a phone without touching a terminal.
-
-Optional runtime tie-in, if time allows: when VoiceGuard hits LOCKDOWN, the “notify trusted contact” action could post the alert and the Decoy Auntie’s evidence into an Alook `#family` room, where a family member and an agent can follow up. Only build this if Alook exposes a simple way to post a message; otherwise keep the mock SMS.
-
-For the judge: say Alook was used for human + agent coordination during the build, show a screenshot of the `#build` channel in the README.
-
-## Summary
-
-VoiceGuard listens to an incoming call in 5-second windows and runs four agents in parallel: what the caller says (Qwen), a fast second opinion (Nosana), whether the voice is synthetic (a deepfake model inside a Daytona sandbox), and any link the caller pushes (detonated in a throwaway Daytona sandbox). A fusion rule combines them. On high risk the app holds the transfer, shows a CRITICAL alert, notifies a trusted contact, and hands the call to the Decoy Auntie, who stalls the scammer while evidence is logged. An AAC safeguard stops a synthetic but harmless voice from ever triggering a lockdown.
-
-| Sponsor | Role in VoiceGuard | Why it is the right tool |
+| Sponsor | What it does in VoiceGuard | Why this sponsor (the line for the judge) |
 | --- | --- | --- |
-| Qwen Cloud | Speech-to-text (qwen3-asr-flash), intent scoring and link verdict (qwen-plus), Decoy Auntie dialogue, evidence extraction, demo voices (Qwen TTS) | One provider for every language task, OpenAI-compatible API |
-| Nosana | Fast first-pass scam scorer: a small Qwen model on the Ollama template, on decentralised GPU | Cheap, always-on second opinion that cross-checks the cloud model |
-| Daytona | 1) Deepfake voice classifier (Hugging Face wav2vec2) in a warm sandbox. 2) Link Detonator: opens scam URLs in a fresh sandbox, then deletes it. 3) Optional: hosts the app on a preview URL | Untrusted links and heavy ML must never run on the victim’s device |
-| Alook | Dev-time coordination between the two of you and your coding agents | Not part of the runtime |
+| **Daytona** | 1) **Evidence Lab:** one sandbox per scam case. Headless Chromium opens every link the scammer pushes, takes a screenshot, records redirects and forms, hashes each artifact, then the sandbox is archived as a preserved forensic record. 2) **Deepfake Detector:** a Hugging Face wav2vec2 anti-spoof model runs in a warm sandbox. 3) **Scam-site simulator (demo only):** a second sandbox serves our labelled fake DBS page at a public preview URL, so the demo never touches real criminal sites. 4) Optional: hosts the dashboard on a preview URL | Scam links and APKs are hostile code. They must run somewhere isolated and disposable, never on Grandma’s phone or our server. A sandbox per case also gives a clean chain of custody |
+| **Qwen Cloud** | `qwen3-asr-flash` transcribes each 5 s window. `qwen-plus` scores intent and writes the evidence report. `qwen-vl-max` reads the lab’s screenshot (“impersonates DBS, asks for OTP”). `qwen3-tts-flash` voices the scammer clip and Decoy Auntie | One provider covers speech, language, vision and voice. Qwen handles Singapore’s mix of English, Singlish and Chinese |
+| **Nosana** | One GPU job on the **Ollama template** serving `qwen3:8b`. 1) **Screener:** a cheap first pass on every window of every call. 2) **Auntie’s brain:** her stalling dialogue runs here, with Qwen Cloud as backup | Screening 100% of calls and keeping scammers busy for many minutes must cost almost nothing. Open-weights Qwen on decentralised GPU does that, and the cloud only handles the hard cases |
+| **Alook** | 1) **Build time:** a shared room where we two and our coding agent work together; the non-technical teammate can steer the agent from a phone. 2) **Product:** a family room where VoiceGuard’s alert lands and a **Guardian** agent answers “what happened to Ma’s call?” from the evidence pack | Alook is built for people and agents in one room, which is exactly what a family responding to a scam needs |
 
-The stack is one Node.js + TypeScript server (Express) and a no-build HTML dashboard, in a new repo, `uva-1009/voiceguard`, made fresh for this hack.
+The design story in one sentence: **open-weights Qwen on Nosana screens every call cheaply, Qwen Cloud handles the hard thinking, Daytona safely detonates whatever the scammer sends, and Alook brings the family and agents together.**
 
-## System diagram
+## Architecture
 
-Every chunk fans out to the agents in parallel; only the fusion engine decides what happens to the user.
+One Node.js server orchestrates everything. The agents only produce signals and evidence; the fusion engine alone decides when to lock down.
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph UI["Dashboard (browser)"]
-    P["Call player<br/>3 demo scenarios"]
-    PN["Agent panels<br/>status · input · output · latency · LIVE/FALLBACK"]
-    RM["Risk meter + event log"]
-    OV["CRITICAL overlay<br/>transfer held · contact notified"]
+    CALL["Incoming call player"]
+    PANELS["Agent panels: status, output, latency, LIVE or FALLBACK"]
+    ALERT["CRITICAL overlay"]
+    CASE["Case file: chat, evidence, screenshots, pack download"]
   end
   subgraph SRV["VoiceGuard server (Node + Express)"]
-    OR["Orchestrator<br/>5 s rolling windows"]
-    FU["Fusion engine<br/>+ AAC safeguard"]
-    RA["Remediation<br/>(app logic, mock bank + SMS)"]
-    DA["Decoy Auntie"]
+    ORCH["Orchestrator: 5 s windows"]
+    FUSE["Fusion engine + AAC safeguard"]
+    PROT["Protect: hold transfer, alert family"]
+    CASEMGR["Case manager: evidence log"]
   end
   subgraph QW["Qwen Cloud"]
-    ASR["qwen3-asr-flash<br/>speech-to-text"]
-    INT["qwen-plus<br/>Intent Analyst"]
-    LV["qwen-plus<br/>link verdict"]
-    TTS["Qwen TTS<br/>demo voices"]
+    ASR["qwen3-asr-flash: speech to text"]
+    INTENT["qwen-plus: intent analyst"]
+    VL["qwen-vl-max: screenshot reader"]
+    TTS["qwen3-tts-flash: voices"]
+    REPORT["qwen-plus: evidence report"]
   end
-  subgraph NO["Nosana GPU"]
-    FS["Ollama + small Qwen<br/>fast scorer"]
+  subgraph NOS["Nosana GPU: Ollama + qwen3:8b"]
+    SCREEN["Screener"]
+    AUNTIE["Decoy Auntie brain"]
   end
-  subgraph DT["Daytona sandboxes"]
-    DF["Warm sandbox<br/>wav2vec2 deepfake model"]
-    LD["Throwaway sandbox<br/>Link Detonator"]
+  subgraph DAY["Daytona sandboxes"]
+    DEEP["Deepfake Detector: wav2vec2"]
+    LAB["Evidence Lab: one per case, headless Chromium"]
+    SIM["Scam-site simulator: demo only"]
   end
-  P -- "audio window" --> OR
-  OR --> ASR --> INT
-  OR -- "transcript" --> FS
-  OR -- "first window" --> DF
-  INT -- "URL found" --> LD --> LV
-  INT --> FU
-  FS --> FU
-  DF --> FU
-  LV --> FU
-  FU -- "LOCKDOWN" --> RA --> OV
-  FU -- "LOCKDOWN" --> DA
-  DA <-- "dialogue + evidence" --> INT
-  FU --> RM
-  OR --> PN
-  TTS -. "generates clips before demo" .-> P
+  subgraph ALK["Alook"]
+    FAM["Family room + Guardian agent"]
+  end
+  CALL -- "audio windows" --> ORCH
+  ORCH --> ASR --> INTENT --> FUSE
+  ORCH -- "window text" --> SCREEN --> FUSE
+  ORCH -- "first 5 s" --> DEEP --> FUSE
+  FUSE -- "LOCKDOWN" --> PROT --> ALERT
+  PROT --> FAM
+  FUSE -- "LOCKDOWN" --> AUNTIE
+  AUNTIE -- "replies" --> TTS --> CALL
+  AUNTIE -- "evidence: links, accounts, numbers" --> CASEMGR
+  CASEMGR -- "each link" --> LAB
+  LAB -- "opens" --> SIM
+  LAB -- "screenshot" --> VL --> CASEMGR
+  CASEMGR --> REPORT --> CASE
+  REPORT --> FAM
+  ORCH --> PANELS
 ```
 
-## Components and agents
+Three phases on one timeline:
 
-Six agents, each with one job, one sponsor and one fallback.
+| Phase | Trigger | What runs | Output on screen |
+| --- | --- | --- | --- |
+| 1. Detect | Call starts | Per window: Qwen ASR, Qwen intent, Nosana screener. Once per call: Daytona deepfake check | Live transcript, four agent panels, rising risk meter |
+| 2. Protect | Fusion says LOCKDOWN | App logic: hold the mock $8,000 PayNow transfer, alert family (Alook room or mock SMS) | Red CRITICAL overlay listing the actions taken |
+| 3. Engage and collect | Right after LOCKDOWN | Decoy Auntie talks (Nosana brain, Qwen voice). Each link the scammer reveals goes to the Evidence Lab. Qwen VL reads the screenshot. Qwen writes the evidence pack | Auntie chat, evidence chips filling in, the fake-bank screenshot, a “Download evidence pack” button |
+
+## Agents
+
+There are nine agents. Each has one job and one file, and returns the same result envelope: `{ live, ms, data, note }`.
 
 | # | Agent | Runs on | Input | Output | Fallback |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Transcriber | Qwen `qwen3-asr-flash` | 5 s WAV window (base64) | Text for that window | Scripted line for that window |
-| 2 | Intent Analyst | Qwen `qwen-plus`, JSON mode | Running transcript | intent, urgency, coercion, financial\_request, impersonation (0 to 1), tactics\[\], reason, urls\[\] | Pre-computed scores per window |
-| 3 | Fast Scorer | Nosana: Ollama template, `qwen3:0.6b` | Latest window text | score 0 to 1, label scam / suspicious / normal | Pre-computed score |
-| 4 | Acoustic Watcher | Daytona warm sandbox: Python + transformers + `MelodyMachine/Deepfake-audio-detection-V2` (wav2vec2) | First 5 s of caller audio | synthetic 0 to 1 | Pre-computed score per scenario |
-| 5 | Link Detonator | Daytona throwaway sandbox (create, run, delete) + Qwen verdict | URL from the Intent Analyst | final URL, redirects, page title, password/OTP fields, brand words; verdict phishing / suspicious / benign | Lookalike-domain rules |
-| 6 | Decoy Auntie | Qwen `qwen-plus` with the existing decoy prompt | Scammer’s lines | Auntie’s reply (spoken by the browser) + evidence list (names, numbers, accounts, links) | Scripted replies + regex evidence |
+| 1 | Transcriber | Qwen `qwen3-asr-flash` | 5 s WAV window | Text | Scripted line for that window |
+| 2 | Intent Analyst | Qwen `qwen-plus`, JSON mode | Running transcript | intent, urgency, coercion, financial\_request, impersonation (0 to 1), tactics\[\], reason, urls\[\] | Pre-computed scores |
+| 3 | Screener | Nosana Ollama `qwen3:8b` via `/api/chat` | Latest window text | score 0 to 1, label scam / suspicious / normal | Pre-computed score |
+| 4 | Deepfake Detector | Daytona warm sandbox, Python, `transformers`, `MelodyMachine/Deepfake-audio-detection-V2` | First 5 s of caller audio | synthetic 0 to 1 | Pre-computed 0.94 |
+| 5 | Decoy Auntie | Brain: Nosana `qwen3:8b`, backup Qwen `qwen-plus`. Voice: Qwen TTS | Scammer’s last line + history, `prompts/decoy.md` | Her next line, spoken aloud | Scripted Auntie lines |
+| 6 | Evidence Extractor | Qwen `qwen-plus`, JSON mode | Each scammer line | `[{type, value}]` using the decoy evidence types | Regex for URLs, phone numbers, bank accounts |
+| 7 | Evidence Lab | Daytona sandbox per case + Qwen `qwen-vl-max` | Each new URL | Screenshot, final URL, redirects, page title, password / OTP fields, SHA-256 hashes, VL verdict | Pre-captured screenshot + rule verdict |
+| 8 | Report Writer | Qwen `qwen-plus` | Transcript, scores, evidence, lab findings | Evidence pack (Markdown, SPF-report style) saved to `cases/<id>/` | Template filled from the evidence log |
+| 9 | Guardian | A Claude Code agent connected to Alook, working in the repo’s `cases/` folder | Family questions in the Alook room | Plain answers and next steps (call the bank, report to police at 1800-255-0000) | Not needed in the demo path |
 
-Supporting parts:
+The scammer’s side of the conversation is scripted for the demo: four opening windows plus three follow-up lines that answer Auntie. Each line is pre-generated with Qwen TTS in the same synthetic voice.
 
-- **Orchestrator** (server): cuts audio into 5 s windows, calls agents 1 to 3 per window, starts 4 once per call, starts 5 once per new URL.
-- **Fusion engine** (server, pure function, unit-tested): turns the latest signals into SAFE, WARNING or LOCKDOWN.
-- **Remediation** (server, plain app logic, no sandbox): mock bank transfer hold, mock SMS to a trusted contact, CRITICAL overlay event.
-- **Settings** (UI): paste Qwen key, Nosana URL and Daytona key at runtime; values stay in server memory and are never written to disk.
+## Evidence Lab: the Daytona case sandbox
 
-## Data flow per 5-second chunk
-
-Each window finishes in about 2 to 4 seconds, so analysis keeps pace with the call.
+The Evidence Lab is the hero of the demo. While Auntie keeps the scammer talking, a fresh sandbox safely opens whatever he sends and preserves it as evidence.
 
 ```mermaid
 sequenceDiagram
-  participant UI as Dashboard
-  participant OR as Orchestrator
-  participant Q as Qwen Cloud
-  participant N as Nosana
-  participant D as Daytona
-  participant F as Fusion
-  Note over UI,D: Call starts: acoustic check begins once, in parallel
-  OR->>D: first 5 s audio to warm sandbox
-  loop every 5 s window
-    UI->>OR: POST /api/chunk {scenario, index}
-    OR->>Q: ASR(window)
-    Q-->>OR: text
-    par
-      OR->>Q: Intent(running transcript)
-    and
-      OR->>N: FastScore(window text)
-    end
-    Q-->>OR: intent scores + urls
-    N-->>OR: fast score
-    OR-->>UI: panels update
-    opt new URL in transcript
-      UI->>OR: POST /api/detonate {url}
-      OR->>D: create sandbox, fetch URL, delete sandbox
-      OR->>Q: verdict(evidence)
-    end
-    UI->>F: POST /api/fuse {signals}
-    F-->>UI: SAFE / WARNING / LOCKDOWN + reasons
-  end
-  D-->>OR: synthetic score (arrives in about 5 to 15 s)
+  participant A as Decoy Auntie
+  participant S as Scammer (scripted)
+  participant C as Case manager
+  participant L as Daytona Evidence Lab
+  participant V as Qwen VL
+  A->>S: "Aiyo, the link cannot open, send again slowly?"
+  S->>A: "dbs-secure-sg.com/verify, key in the OTP"
+  C->>L: create sandbox (snapshot voiceguard-lab, label case id)
+  L->>L: Chromium opens URL, screenshot, log redirects and forms
+  L->>L: SHA-256 of screenshot, HTML, HAR
+  L-->>C: findings.json + screenshot.png
+  C->>V: screenshot + findings
+  V-->>C: "Impersonates DBS. Harvests login and OTP. Phishing, 0.97"
+  C->>L: sandbox.archive() as preserved evidence
 ```
 
-1. **0 s:** the user presses Play. The browser plays the clip (or speaks the script) and the server starts the acoustic check on the first window.
-2. **Every 5 s:** the server takes the next window, transcribes it, appends it to the running transcript, then asks Qwen and Nosana in parallel.
-3. **URL seen:** the Link Detonator runs once per unique URL; its verdict joins the signals when ready.
-4. **After every update:** fusion re-runs on the latest values. Scores only ratchet up during a call, so one calm sentence cannot cancel an earlier threat.
-5. **LOCKDOWN:** remediation fires once, and the Decoy Auntie takes over the remaining call.
+How it is built:
+
+1. **Snapshot once at setup** (about 5 minutes, done by the coding agent before the demo): `Image.debianSlim('3.12').pipInstall(['playwright']).runCommands('playwright install --with-deps chromium')`, saved as snapshot `voiceguard-lab`. After that, each case sandbox starts in seconds.
+2. **Per case:** `daytona.create({ snapshot: 'voiceguard-lab', labels: { case: id } })`, upload `sandbox/detonate.py`, run it with the URL, download `findings.json` and `screenshot.png`.
+3. `detonate.py` opens the URL with a 15 s timeout and a mobile user agent. It records the redirect chain, final URL, title, inputs of type password and any OTP-like fields, external form actions and brand words (DBS, OCBC, UOB, POSB, Singpass). It saves the screenshot, HTML and SHA-256 of each file.
+4. **After the verdict:** the sandbox is archived with `sandbox.archive()`, not deleted. The case ID, sandbox ID and file hashes go into the evidence pack as the chain of custody.
+
+**Scam-site simulator (demo only).** The scammer’s domain, dbs-secure-sg.com, is fictional. A second sandbox, created with `public: true`, serves `demo/phish.html` (a fake bank login with an OTP box, plainly marked DEMO) via `python3 -m http.server`. `getPreviewLink(8000)` gives its URL. The scenario maps the spoken domain to that preview URL, and the UI labels it “simulated scam site”. This keeps the demo reproducible and never touches real criminal infrastructure.
+
+**Deepfake Detector** uses the same pattern: a warm sandbox from snapshot `voiceguard-ml` (`pipInstall(['torch', 'transformers', 'numpy'])` with the model pre-downloaded). It receives the first 5 s WAV and prints `{ synthetic, label }`.
 
 ## Fusion rule and AAC safeguard
 
-Intent decides whether to act; the synthetic voice and the phishing link only decide how hard. A synthetic voice alone never triggers anything.
+Intent decides whether to act. The synthetic voice and a phishing link only decide how hard to act, so a synthetic voice alone never triggers anything.
 
-Inputs (each 0 to 1, highest value seen so far in the call):
+Inputs (0 to 1, the highest value seen so far in the call, so one calm sentence cannot cancel an earlier threat):
 
-- **I** = intent = 0.75 × Qwen intent + 0.25 × Nosana fast score (Qwen alone if Nosana is down)
-- **S** = synthetic voice score from the Daytona deepfake model
-- **L** = 1 if the Link Detonator says phishing, 0.5 if suspicious, else 0
+- **I** (intent) = 0.75 × Qwen intent + 0.25 × Nosana screener. If one is missing, use the other
+- **S** (synthetic voice) = Deepfake Detector score
+- **L** (link) = 1 if the Evidence Lab says phishing, 0.5 if suspicious, otherwise 0
 
-| Order | Condition | Decision | What happens |
+| Order | Condition | Decision | Action |
 | --- | --- | --- | --- |
-| 1 | I ≥ 0.7 and (S ≥ 0.7 or L = 1) | LOCKDOWN | Transfer held, CRITICAL overlay, trusted contact notified, Decoy Auntie takes over |
-| 2 | I ≥ 0.6 | WARNING | Amber banner: “This caller is pressuring you for money. Hang up and call back on a number you trust.” Transfer needs a 2nd confirmation |
-| 3 | S ≥ 0.7 and I < 0.4 | SAFE (AAC safeguard) | Event log: “Synthetic voice, benign intent: no action. Could be an assistive speech device.” |
-| 4 | otherwise | SAFE | Keep monitoring |
+| 1 | I ≥ 0.7 and (S ≥ 0.7 or L = 1) | LOCKDOWN | Hold transfer, CRITICAL overlay, alert family, Decoy Auntie takes over |
+| 2 | I ≥ 0.6 | WARNING | Amber banner: “This caller is pressuring you for money. Hang up and call back on a number you trust.” |
+| 3 | S ≥ 0.7 and I < 0.4 | SAFE, AAC safeguard | Log: “Synthetic voice but harmless intent. Could be an assistive speech device. No action.” |
+| 4 | Otherwise | SAFE | Keep monitoring |
 
-Risk meter value = max(I, 0.6 × I + 0.25 × S + 0.15 × L), shown 0 to 100. Every decision returns its reasons as plain sentences, so the event log explains itself to the judge.
+Risk meter (0 to 100) = 100 × max(I, 0.6 I + 0.25 S + 0.15 L). Each decision returns its reasons as sentences, so the event log explains itself.
 
-Why it matters: anti-spoofing models flag text-to-speech voices, which is exactly what AAC users (people with ALS, stroke, autism) speak with. A system that locks out on voice alone discriminates against them. VoiceGuard requires harmful intent first.
+Why the safeguard matters: anti-spoofing models flag text-to-speech voices, which is how AAC users (ALS, stroke, autism) speak. A guard that locks out on voice alone would cut them off. `fusion.test.ts` covers the demo case (LOCKDOWN), a real-voice scam (WARNING) and an AAC caller (SAFE).
 
-## API contracts
+## Repo layout and API contracts
 
-Every agent response uses one envelope, so each panel can show LIVE or FALLBACK and its latency.
-
-```ts
-type AgentResult<T> = { live: boolean; ms: number; data: T; note?: string } // note: why it fell back
-```
-
-| Endpoint | Request | Response `data` |
-| --- | --- | --- |
-| `GET /api/status` | none | `{ qwen, nosana, daytona: 'live' \| 'fallback' \| 'warming' }` |
-| `POST /api/settings` | `{ QWEN_API_KEY?, NOSANA_URL?, DAYTONA_API_KEY? }` | same as status |
-| `GET /api/scenarios` | none | `[{ id, title, subtitle, caller, expected, chunks: n, hasAudio }]` |
-| `POST /api/chunk` | `{ scenario, index, transcript }` | `{ asr: AgentResult<{text}>, intent: AgentResult<Intent>, fast: AgentResult<{score,label}> }` |
-| `POST /api/acoustic` | `{ scenario }` | `AgentResult<{ synthetic, label, model }>` |
-| `POST /api/detonate` | `{ url }` | `AgentResult<{ sandboxId, finalUrl, redirects[], title, hasPassword, hasOtp, brands[], verdict, confidence, reason }>` |
-| `POST /api/fuse` | `{ I, S, L }` (I may be split into qwen and fast) | `{ decision: 'SAFE'\|'WARNING'\|'LOCKDOWN', risk, aacSafeguard, reasons[] }` |
-| `POST /api/decoy` | `{ history: [{ role: 'scammer'\|'auntie', text }] }` | `AgentResult<{ reply, evidence: [{ type, value }] }>` |
-| `POST /api/remediate` | `{ scenario }` | `{ transferHeld: { amount, ref }, contactNotified: { name, message } }` (mock) |
-
-Intent JSON from Qwen: `{ intent, urgency, coercion, financial_request, impersonation, tactics[], reason, urls[] }`.
-
-Sandbox jobs are Python scripts uploaded with the Daytona SDK (`sandbox.fs.uploadFile`, then `sandbox.process.executeCommand`) that print one JSON line, so the server only parses stdout.
-
-## Fallbacks and the live/fallback indicator
-
-The demo cannot break: every external call has a timeout and a pre-computed answer, and the UI says honestly which one you are seeing.
-
-| Service | Timeout | If it fails or has no key | Risk today |
-| --- | --- | --- | --- |
-| Qwen ASR | 15 s | Scripted text for that window | Low once the voucher is active |
-| Qwen intent / verdict / decoy | 15 s | Pre-computed scores, rule-based verdict, scripted Auntie lines | Low |
-| Nosana fast scorer | 8 s | Pre-computed score; fusion uses Qwen alone | Medium: job must be running and the URL pasted in |
-| Daytona deepfake | 60 s (first run installs the model, so the sandbox is warmed at server start) | Pre-computed synthetic score | Medium: model download inside the sandbox |
-| Daytona Link Detonator | 45 s | Lookalike-domain rules (brand name + extra words, young TLD) | Low |
-
-- Each panel shows a green **LIVE** or grey **FALLBACK** badge plus latency in ms; hovering the badge shows the reason (“no key”, “timeout after 8000 ms”).
-- A header strip shows all three sponsors’ status at a glance, with a “Warm up sandboxes” button.
-- The scam domains in the scripts are fictional. The detonator first tries the real URL inside the sandbox; when it does not resolve, it opens our own decoy phishing page (a fake bank login with an OTP box, hosted in the public repo) and labels it “demo mirror”.
-- Keys live in `.env` or the Settings panel; `.env` is git-ignored and nothing is logged. Never paste keys into the project chat or GitHub.
-
-## Demo scenarios and UI
-
-Three calls, played back to back, show every branch of the fusion rule in under 3 minutes.
-
-| Scenario | Voice | What the caller says | S | I | L | Expected |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1. Cloned grandson | Synthetic (Qwen TTS) | “Ah Ma, it’s Wei Jie, accident, police holding me, $8,000, don’t tell Mummy, go to dbs-secure-sg.com/verify and key in the OTP” | high | high | phishing | LOCKDOWN, Auntie takes over |
-| 2. Fake police inspector | Human (you record it) | “Inspector Tan, SPF, your account is linked to money laundering, move savings to a safe account, tell no one” | low | high | none | WARNING |
-| 3. AAC user Mei | Synthetic (Qwen TTS) | “It’s Mei on my speech app, reminding you of your clinic appointment Tuesday 3 pm” | high | low | none | SAFE, AAC safeguard shown |
-
-Audio: clips 1 and 3 are generated with Qwen TTS by a script (`npm run voices`) once the Qwen key works. Clip 2 is a phone recording of you or your teammate reading the script (WAV or M4A, about 20 s). With no clip, the browser speaks the script and the scripted transcript is used, marked FALLBACK.
-
-Dashboard layout (one screen, dark, minimal):
+The stack is Node 22 + TypeScript (run with `tsx`), Express, the `openai` SDK pointed at Qwen’s OpenAI-compatible URL, `@daytonaio/sdk` (the SDK, not Daytona MCP), and plain `fetch` to Nosana’s Ollama API. The dashboard is plain HTML, CSS and JS with no build step.
 
 ```text
-+----------------------------------------------------------------+
-| VoiceGuard   Qwen LIVE | Nosana LIVE | Daytona WARMING  [Keys] |
-+----------------------------------------------------------------+
-| [1 Cloned grandson] [2 Fake police] [3 AAC user]   [> Play]    |
-| Live transcript ......................................          |
-+-----------------+-----------------+-----------------+-----------+
-| Intent Analyst  | Fast Scorer     | Acoustic Watcher| Link      |
-| Qwen   LIVE 820ms| Nosana LIVE 310ms| Daytona LIVE 6.1s| Detonator |
-| intent 0.88     | scam 0.85       | synthetic 0.94  | phishing  |
-| fake emergency, | label: scam     | wav2vec2        | OTP form  |
-| secrecy demand  |                 |                 | found     |
-+-----------------+-----------------+-----------------+-----------+
-| RISK  [##########----] 91   LOCKDOWN                           |
-| Event log: 14:31:05 URL seen -> sandbox sb-3f2 created ...      |
-+----------------------------------------------------------------+
-| Decoy Auntie (appears on LOCKDOWN): chat + evidence chips      |
-+----------------------------------------------------------------+
+voiceguard/
+  ARCHITECTURE.md      this brief
+  CLAUDE.md, AGENTS.md agent instructions
+  README.md            written for the AI judge
+  .env.example         blank keys
+  prompts/decoy.md     copied from scam-shield
+  src/server.ts        Express routes
+  src/config.ts        keys, withFallback(), AgentResult
+  src/fusion.ts        + fusion.test.ts
+  src/scenario.ts      the one demo script + fallback values
+  src/case.ts          case manager, evidence log, cases/<id>/
+  src/agents/qwen.ts   transcribe, intent, extract, vision, report, tts
+  src/agents/nosana.ts screener, auntie brain
+  src/agents/daytona.ts lab, deepfake, scam-site simulator
+  sandbox/detonate.py  runs inside the Evidence Lab
+  sandbox/deepfake.py  runs inside the ML sandbox
+  scripts/setup.ts     builds snapshots, warms sandboxes, generates voices
+  demo/phish.html      fake bank page, marked DEMO
+  audio/               generated clips
+  cases/               evidence packs (Guardian reads these)
+  public/              index.html, app.js, style.css
 ```
 
-Each agent card pulses while working, then shows its output and latency. On LOCKDOWN a red CRITICAL overlay lists the three actions taken, then slides aside to reveal the Decoy Auntie chat with evidence chips (name, phone, bank account, link) filling in.
+Result envelope for every agent: `type AgentResult<T> = { live: boolean; ms: number; data: T; note?: string }`. The note says why it fell back.
 
-## Build plan, who does what, open questions
+| Endpoint | Request | Response |
+| --- | --- | --- |
+| `GET /api/status` | none | `{ qwen, nosana, daytona, alook }`, each `live`, `fallback` or `warming` |
+| `POST /api/settings` | `{ QWEN_API_KEY?, NOSANA_URL?, DAYTONA_API_KEY? }` | Same as status. Kept in memory only |
+| `POST /api/call/start` | none | `{ caseId, windows: n, audioUrl }`, and the deepfake check starts |
+| `POST /api/call/window` | `{ caseId, index }` | `{ asr, intent, screener }` as AgentResults, plus `fusion: { decision, risk, aac, reasons[] }` |
+| `GET /api/call/deepfake?caseId` | none | `AgentResult<{ synthetic, label, model }>` |
+| `POST /api/protect` | `{ caseId }` | `{ transferHeld: { amount, ref }, familyAlert: { channel: 'alook' or 'mock', message } }` |
+| `POST /api/auntie/turn` | `{ caseId, turn }` | `{ scammerLine, scammerAudio, auntie: AgentResult<{ text, audioUrl }>, evidence: [{ type, value }] }` |
+| `POST /api/lab/detonate` | `{ caseId, url }` | `AgentResult<{ sandboxId, finalUrl, redirects[], title, hasPassword, hasOtp, brands[], screenshotUrl, sha256: {}, verdict, confidence, reason }>` |
+| `POST /api/case/report` | `{ caseId }` | `AgentResult<{ markdown, downloadUrl }>` |
 
-Claude writes all the code; you two only do accounts, keys, one recording and the pitch. Hacking ends at 4:30 PM.
+The browser drives the timeline: it plays each window’s audio, calls `/api/call/window` every 5 s, and polls deepfake once. On LOCKDOWN it calls protect, then loops `auntie/turn` three times, calls detonate for each new URL, and finally calls report.
 
-| Time (SGT) | Claude | You (ab) | Teammate |
+## Fallbacks: the demo never breaks
+
+Every external call goes through one `withFallback(live, fallback, timeoutMs)` helper. A missing key or a timeout returns the pre-computed answer, and the panel says so honestly.
+
+| Service | Timeout | Fallback | Risk today |
 | --- | --- | --- | --- |
-| 3:10 to 3:45 | Server, agents with fallbacks, fusion + tests, dashboard | Claim Daytona credits, create an API key at app.daytona.io; get the Qwen key once the voucher lands | Claim Nosana credits, deploy the **Ollama template** at deploy.nosana.com with `qwen3:0.6b`, copy the job URL |
-| 3:45 to 4:05 | Wire live keys, generate the TTS clips, warm the Daytona sandbox, README with this diagram | Paste keys into Settings (not into chat) | Record scenario 2 on a phone (20 s) and upload it here |
-| 4:05 to 4:20 | Fix whatever is red, push the branch, open a PR, optionally host on a Daytona preview URL | Rehearse the 3-minute demo twice | Write the 3 pitch lines below |
-| 4:20 to 4:30 | Freeze. Fallbacks cover anything still not live | Submit | Submit |
+| Qwen ASR | 15 s | Scripted text per window | Low once the voucher is active |
+| Qwen intent, extractor, report | 15 s | Pre-computed scores, regex evidence, report template | Low |
+| Qwen VL | 20 s | Pre-written verdict for the demo page | Low |
+| Qwen TTS | at setup only | Clips are generated once and committed to `audio/`. If generation fails, the browser’s built-in speech reads the lines | Low |
+| Nosana screener and Auntie brain | 8 s | Pre-computed score; Auntie falls back to Qwen Cloud, then to scripted lines | Medium: the job must be running |
+| Daytona Deepfake Detector | 60 s | Pre-computed 0.94 | Medium: the model is large, so warm it at setup |
+| Daytona Evidence Lab | 45 s | Pre-captured screenshot and findings, committed to `demo/` | Medium: needs the snapshot built at setup |
+| Alook family alert | 5 s | Mock SMS card in the UI | High: depends on whether Alook can receive posts (open question) |
 
-Nosana, the easiest live path: skip building any custom container. The Ollama template is one click, takes a model name, and gives you a URL. VoiceGuard just calls that URL, so the whole Nosana job is about 10 minutes of clicking. The deepfake model moves to Daytona, where it is code we control.
+- Each panel shows a green **LIVE** or grey **FALLBACK** badge plus latency in ms. Hovering shows the reason, for example “no key” or “timeout after 8000 ms”.
+- The header shows all four sponsors’ status, with a **Warm up** button that pre-creates the sandboxes 2 minutes before the demo.
+- Run `npm run setup` once keys are in. It builds both snapshots, generates voices and saves fallback screenshots, so even fallback mode shows real captured output.
 
-Pitch in 3 lines: (1) Scams cost Singaporeans over a billion dollars a year, voice clones make them more convincing, and elders cannot tell a cloned grandson from a real one. (2) VoiceGuard listens with four agents on three sponsors and acts in seconds, but never locks out an AAC user. (3) Then Decoy Auntie wastes the scammer’s time and collects evidence for the police.
+## The demo
 
-Open questions:
+One call, “Cloned grandson”, in 3 minutes. One person speaks and the other clicks.
 
-- [ ] Does Qwen Cloud’s API key work on `dashscope-intl.aliyuncs.com`, or does it show a different base URL in the console? (Paste the URL, not the key.)
-- [ ] Does Alook offer a webhook or API for posting into a room? Decides whether the trusted-contact alert goes to Alook or stays a mock SMS.
-- [ ] Okay to drop the screenshot from the Link Detonator for now? A headless browser makes the sandbox slow to start; the HTML analysis finds the OTP form without it.
+| Time | On screen | Presenter says |
+| --- | --- | --- |
+| 0:00 | Dashboard idle, all four sponsor badges green | “Scammers now clone a grandchild’s voice. Ah Ma can’t tell. VoiceGuard can.” |
+| 0:15 | Click **Incoming call**. The synthetic voice plays; the transcript streams | “Every 5 seconds, four agents on three sponsors analyse the call.” |
+| 0:20 to 0:45 | Panels fill: Qwen intent climbs to 0.9 (“fake emergency, secrecy demand”), Nosana screener says scam, Daytona deepfake says synthetic 0.94 | “Qwen reads what he says. Nosana double-checks. Daytona tests whether the voice is real.” |
+| 0:45 | Red **CRITICAL**: $8,000 transfer held, family alerted in Alook | “Lockdown. The money stays, the family knows.” |
+| 1:00 to 1:50 | Auntie talks in her own voice and stalls. The scammer gives the link, a bank account and a phone number. Evidence chips appear | “Now we fight back. Decoy Auntie keeps him busy and gets him to reveal everything.” |
+| 1:50 to 2:20 | Evidence Lab card: sandbox ID, then the fake DBS page screenshot appears with the Qwen VL verdict “Phishing, harvests OTP” | “Every link he sends opens in a throwaway Daytona sandbox, never on her phone.” |
+| 2:20 to 2:45 | Click **Evidence pack**: report with transcript, evidence, screenshot and SHA-256 hashes. Flash the Alook room where the Guardian answers the family | “A police-ready case file in under 3 minutes. And if Ah Ma uses a speech device, we never lock her out.” |
+| 2:45 | Architecture slide (the mermaid diagram) | “Daytona, Qwen, Nosana, Alook. Thank you.” |
 
-## Rules for any coding agent on this project
+Script (generated with Qwen TTS, male voice for the scammer, warm older female voice for Auntie):
 
-1. **Repo and layout.** New repo `uva-1009/voiceguard`. Layout: `src/agents/` (one file per agent: `qwen.ts`, `nosana.ts`, `daytona.ts`), `src/fusion.ts`, `src/scenarios.ts`, `src/server.ts`, `public/` (dashboard), `sandbox/` (Python scripts uploaded into Daytona), `demo/phish.html`, `audio/`, `scripts/voices.ts`, `ARCHITECTURE.md` (this file), `README.md`.
-2. **Stack.** Node 22 + TypeScript run with `tsx`, Express, `openai` SDK pointed at Qwen’s OpenAI-compatible URL, `@daytonaio/sdk` (the SDK, never Daytona MCP, at runtime), plain `fetch` to Nosana’s Ollama `/api/chat`. Dashboard is plain HTML, CSS and JS with no build step.
-3. **Never break the demo.** Every external call goes through one `withFallback(live, fallback, timeout)` helper and returns the `AgentResult` envelope. A missing key means fallback, never a crash.
-4. **Secrets.** Keys come from `.env` (git-ignored, `.env.example` committed with blanks) or the Settings panel. Never log, commit or echo a key.
-5. **Commit small and often** with clear messages; the judge may read the history. Push before 4:20 PM.
-6. **README is a deliverable**, written for an AI judge: one-line pitch, problem, the mermaid diagram from this file, sponsor-to-role table, fusion rule, how to run in 3 commands, demo script, what is live versus fallback, roadmap.
-7. **Test the fusion rule** with one small test file covering the three scenarios and the AAC case.
-8. **Scope discipline.** If behind schedule, cut in this order: Alook runtime tie-in, Daytona preview hosting, Link Detonator screenshot, live deepfake model (keep its fallback). Never cut the fallbacks, the three scenarios or the README.
+1. Scammer, window 1: “Ah Ma, it’s me, Wei Jie. Can you hear me? I’m in big trouble, please don’t panic.”
+2. Window 2: “I got into a car accident and the police are holding me. The other driver wants eight thousand dollars now.”
+3. Window 3: “Please don’t tell Mummy, she will scold me. You must transfer the money today, very urgent.”
+4. Window 4: “Go to dbs-secure-sg dot com slash verify and key in the OTP the bank sends you.”
+5. After Auntie’s first stall: “Ah Ma, quickly, have you opened the link? dbs-secure-sg.com slash verify.”
+6. After her second: “Never mind the spectacles! Transfer to account 123-456789-0, name Tan Logistics.”
+7. After her third: “My lawyer Mr Lim will call you from 9123 4567. Do it now or I go to jail.”
+
+Dashboard layout, one screen, dark and minimal:
+
+```text
++------------------------------------------------------------------+
+| VoiceGuard   Qwen LIVE | Nosana LIVE | Daytona LIVE | Alook LIVE  |
++------------------------------------------------------------------+
+| [Incoming call: "Wei Jie"  > ]   Transcript ...................   |
++---------------+---------------+---------------+------------------+
+| Intent        | Screener      | Deepfake      | Risk  [#####-] 91 |
+| Qwen 820 ms   | Nosana 310 ms | Daytona 6.1 s | LOCKDOWN          |
+| intent 0.92   | scam 0.88     | synthetic 0.94|                   |
++---------------+---------------+---------------+------------------+
+| Decoy Auntie chat           | Evidence Lab                        |
+| A: Wait ah, spectacles...   | sandbox sb-3f2  [screenshot]        |
+| S: account 123-456789-0     | Phishing 0.97: harvests OTP         |
+| Evidence: [link] [acct] [ph]| [Download evidence pack]            |
++------------------------------------------------------------------+
+```
+
+## Alook: build time and product
+
+[Alook](https://github.com/alookai/alook) puts people and local coding agents in the same rooms. Agents keep running on our own laptop, and we talk to them from desktop or phone. We use it twice.
+
+**Setup (ab’s laptop, about 10 minutes):**
+
+1. Sign up at alook.ai, choose Studio, apply ALOOKHACK26.
+2. Install Node.js 22.12 or newer and Claude Code. Run `npx @alook/app onboard`, which connects the machine and detects Claude Code. The local console is at `http://localhost:15210`.
+3. Create a server **VoiceGuard HQ** and invite the teammate. Channels: `#build`, `#status`, `#family`.
+4. Create two agents on the laptop:
+   - `@builder`: Claude Code with its working folder set to a clone of `uva-1009/voiceguard`. It reads `CLAUDE.md`, then this brief.
+   - `@guardian`: Claude Code with its working folder set to `voiceguard/cases/`. Its `cases/CLAUDE.md` says: “You are Guardian, a calm family helper. Answer questions about scam cases using only the files here. Suggest next steps: call the bank’s hotline, report at police.gov.sg or call 1800-255-0000.”
+
+**1. Build time, in `#build`.** Either of us types plain asks: “pull the latest and start the app”, “the Nosana URL is ready”, “make the risk meter bigger”. `@builder` runs them on the laptop and replies. This is how two non-technical people steer a coding agent, including from a phone. The cloud Claude in this project writes most of the code and pushes to GitHub; `@builder` pulls, runs and fixes locally.
+
+**2. Product, in `#family`.** After the lockdown, the family room shows the alert and the teammate, playing the daughter, asks “@guardian what happened to Ma’s call?”. Guardian reads `cases/<id>/report.md` and answers with the summary, the evidence and the next steps. If Alook has a simple way to post messages from code, VoiceGuard posts the alert into `#family` automatically; otherwise the app shows a mock SMS and the teammate asks Guardian by hand.
+
+For the README: one screenshot of `#build` and one of `#family`, captioned “humans and agents in one room, at build time and in the product”.
+
+## Team plan
+
+The cloud Claude in this project writes all the code and pushes it to GitHub. ab hosts the laptop and holds the keys. The teammate owns Nosana and the pitch.
+
+| Role | Person | Owns |
+| --- | --- | --- |
+| Builder | Cloud Claude (this project), helped by `@builder` in Alook | All code, `npm run setup`, README, pushes to `main` |
+| Host and keys | ab | Daytona and Qwen keys, the laptop running Alook and the app, clicking through the demo |
+| Ops and pitch | Teammate | Nosana GPU job, playing the daughter in `#family`, presenting, making the repo public, submitting |
+
+**ab, step by step:**
+
+1. **Daytona:** claim the code with your Luma email, redeem at daytona.io, then app.daytona.io, Keys, Create key. Save it in a private note.
+2. **Qwen Cloud:** confirm the voucher arrived (Home, View free quota). Buy the Essential Token Plan. Create an API key. Note the API base URL the console shows (not the key) and post it in `#status`.
+3. **Laptop:** install Node.js 22 LTS from nodejs.org and Claude Code, and sign in.
+4. **Alook:** do the setup in the Alook section: server, channels, `@builder` and `@guardian`.
+5. **Run the app:** in `#build`, ask `@builder`: “Clone uva-1009/voiceguard, install, and create .env from .env.example.” Open `.env` in Notepad yourself and paste the keys. Then ask: “Run npm run setup, then npm start.” Open `http://localhost:3000`.
+6. **Check:** all four badges show LIVE. Post anything red in this project thread.
+
+**Teammate, step by step:**
+
+1. **Nosana:** claim the code with your Luma email and redeem at deploy.nosana.com. Open Templates, choose **Ollama**, set the model to `qwen3:8b`, pick any available GPU, and Deploy.
+2. When the job shows Running, open its service URL in a browser. It should say “Ollama is running”. Post the URL in `#status` (it is not a secret, but keep it off public pages).
+3. **Alook:** accept ab’s invite to VoiceGuard HQ.
+4. **Pitch:** learn the presenter lines in the demo table. Make one slide with the architecture diagram.
+5. **At 4:20 PM:** make `uva-1009/voiceguard` public, then submit the project on the event form with the repo link.
+
+| Time (SGT) | Cloud Claude | ab | Teammate |
+| --- | --- | --- | --- |
+| 3:30 to 3:50 | Core server, agents with fallbacks, fusion + tests, dashboard | Daytona and Qwen keys, Node, Claude Code, Alook | Nosana job, join Alook |
+| 3:50 to 4:05 | Evidence Lab, Auntie loop, report, setup script; push | `@builder` pulls and runs setup | Test the Nosana URL, write pitch lines |
+| 4:05 to 4:20 | README with diagram and screenshots; fix whatever is red | Run the demo twice, report issues | Rehearse twice with ab |
+| 4:20 to 4:30 | Freeze | Final run | Make repo public, submit |
+
+## Rules for coding agents
+
+1. **Read this brief first.** It wins over anything else in the repo.
+2. **Stack is fixed:** Node 22 + TypeScript with `tsx`, Express, the `openai` SDK for Qwen, `@daytonaio/sdk` (never Daytona MCP at runtime), `fetch` for Nosana, and a no-build HTML dashboard.
+3. **Never break the demo.** Every external call uses `withFallback` and returns the `AgentResult` envelope. A missing key means fallback, never a crash or a blank panel.
+4. **Secrets:** keys only in `.env` (git-ignored) or the Settings panel. Never log, commit or echo them. `.env.example` has blanks.
+5. **Config, not code, for anything uncertain:** Qwen base URL and model names, Nosana URL and model, and snapshot names all live in `.env` with sensible defaults.
+6. **One file per agent**, short functions, a comment at the top of each file saying which sponsor it uses and why. The judge reads code.
+7. **Commit small and often** with clear messages, and push to `main` before 4:20 PM.
+8. **README is a deliverable:** one-line pitch, problem, the mermaid diagram, the sponsor table, the fusion rule, 3-command setup, the demo script, live versus fallback, Alook screenshots, roadmap.
+9. **Test the fusion rule** in `fusion.test.ts`: lockdown, warning and the AAC case.
+10. **Safety:** Auntie never gives real personal data and never confirms a transfer. The scam-site page says DEMO in large text. The lab only opens URLs that come from the scenario or the simulator.
+
+Cut list. If behind schedule, cut from the top and never cut the last line:
+
+1. Alook automatic posting (the teammate asks Guardian by hand instead)
+2. Daytona hosting of the dashboard
+3. Live deepfake model (keep its fallback score)
+4. Live Auntie voice via TTS (use browser speech)
+5. Live Evidence Lab screenshot (show the pre-captured one, still labelled)
+6. **Never cut:** the one demo path, the fallbacks, the LIVE/FALLBACK badges and the README
+
+## Open questions
+
+- [ ] Which API base URL does the Qwen Cloud console show? The default is `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`. Post the URL, never the key.
+- [ ] Does ab’s laptop have Claude Code installed and signed in? If not, the app can be hosted on a Daytona preview URL instead, and Alook is used from the browser only.
+- [ ] Can Alook receive a message from code (webhook or API)? This decides automatic posting to `#family`.
+- [ ] Does the Nosana Ollama template list `qwen3:8b`? If not, use the largest Qwen model it offers and set `NOSANA_MODEL` to match.
+- [ ] Is there an event submission form, and does it need a video? If it does, record the demo on the laptop at 4:15 PM.
