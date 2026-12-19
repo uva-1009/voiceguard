@@ -21,8 +21,8 @@ export const textProvider = () => (qwenEnabled() ? `Qwen Cloud · ${cfg.qwenChat
 export const visionProvider = () => (qwenEnabled() ? `Qwen Cloud · ${cfg.qwenVlModel}` : `Nosana · ${cfg.nosanaVlModel}`);
 const client = () => (qwenEnabled()
   ? new OpenAI({ apiKey: cfg.qwenKey, baseURL: cfg.qwenBase })
-  : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaUrl}/v1` }));
-const visionClient = () => (qwenEnabled() ? client() : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaVlUrl}/v1` }));
+  : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaUrl}/v1`, maxRetries: 0 }));
+const visionClient = () => (qwenEnabled() ? client() : new OpenAI({ apiKey: 'ollama', baseURL: `${cfg.nosanaVlUrl}/v1`, maxRetries: 0 }));
 const chatModel = () => (qwenEnabled() ? cfg.qwenChatModel : cfg.nosanaModel);
 const vlModel = () => (qwenEnabled() ? cfg.qwenVlModel : cfg.nosanaVlModel);
 const stripThink = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, '').trim();

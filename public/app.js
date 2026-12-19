@@ -96,6 +96,7 @@ async function startCall() {
     for (const u of i.urls || []) queueLab(u);
   }
   await deep;
+  await Promise.allSettled(labJobs); // the lab's phishing verdict can be what escalates to LOCKDOWN
   if (decision === 'LOCKDOWN') await protect();
   else { setPhase(`Call ended · decision ${decision}`); $('#btn-call').disabled = false; }
 }
@@ -134,7 +135,7 @@ async function engage() {
     if (t.scammer) { bubble('scammer', t.scammer); await say(t.scammerAudio, t.scammer, 'scammer'); }
     if (t.evidence?.data) showEvidence(t.allEvidence || []);
     const brain = t.auntie.data.brain === 'nosana' ? 'Nosana qwen3.8:27b' : t.auntie.data.brain === 'qwen' ? 'Qwen Cloud (backup)' : 'scripted';
-    $('#auntie-brain').textContent = `brain: ${brain} · voice: ${t.auntieAudio ? 'Qwen TTS' : 'browser'}`;
+    $('#auntie-brain').textContent = `brain: ${brain} · voice: ${t.auntieAudio ? (t.auntieAudio.startsWith('/audio/') ? 'pre-recorded en-SG' : 'Qwen TTS') : 'browser'}`;
     bubble('auntie', t.auntie.data.text, `<span class="tag ${t.auntie.live ? 'live' : 'fallback'}">${t.auntie.live ? 'LIVE' : 'FALLBACK'}</span>`);
     await say(t.auntieAudio, t.auntie.data.text, 'auntie');
   }
